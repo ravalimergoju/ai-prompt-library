@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Prompt Library</title>
+<style>
+body { font-family: Arial; padding:20px;}
+.card { border:1px solid #ccc; padding:10px; margin:10px;}
+</style>
+</head>
+<body>
+
+<h1>AI Prompt Library</h1>
+
+<h2>Add Prompt</h2>
+<input id="title" placeholder="Title"><br><br>
+<textarea id="content"></textarea><br><br>
+<input id="complexity" type="number"><br><br>
+<button onclick="add()">Add</button>
+
+<h2>Prompts</h2>
+<div id="list"></div>
+
+<script>
+const API = "http://localhost:8000/prompts/";
+
+function load() {
+ fetch(API).then(r=>r.json()).then(data=>{
+  document.getElementById("list").innerHTML = data.map(p =>
+   `<div class="card" onclick="view(${p.id})">
+    <b>${p.title}</b><br>Complexity: ${p.complexity}
+   </div>`
+  ).join("");
+ });
+}
+
+function add(){
+ fetch(API,{
+  method:"POST",
+  body:JSON.stringify({
+   title:title.value,
+   content:content.value,
+   complexity:complexity.value
+  })
+ }).then(load);
+}
+
+function view(id){
+ fetch(API+id+"/").then(r=>r.json()).then(p=>{
+  alert(p.content + "\nViews: "+p.view_count);
+ });
+}
+
+load();
+</script>
+
+</body>
+</html>
